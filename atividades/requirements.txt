@@ -1,0 +1,9 @@
+Flask>=2.2
+Flask-SQLAlchemy
+Flask-Migrate
+Flask-RESTful  
+Marshmallow
+marshmallow-sqlalchemy
+flasgger
+requests  
+gunicorn
