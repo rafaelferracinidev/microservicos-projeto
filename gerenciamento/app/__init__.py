@@ -1,20 +1,17 @@
-from flask import Flask, jsonify
-from database import db
-from app.extensions import migrate, ma
-from app.rotadoprojeto import register_routes
 from flasgger import Swagger
-from app.config import DevelopmentConfig  # 👈 aqui
+from flask import Flask
 
+from app.config import DevelopmentConfig
+from app.extensions import ma, migrate
+from app.rotadoprojeto import register_routes
+from database import db
 
-import os
 
 def create_app(config_object=DevelopmentConfig):
+    """Application factory do serviço de gerenciamento."""
     app = Flask(__name__)
     app.config.from_object(config_object)
-    basedir = os.path.abspath(os.path.dirname(__file__) + '/../')
-    app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('DATABASE_URL', f"sqlite:///{basedir}/data.db")
-    app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
-    app.config['SWAGGER'] = {'title': 'School API', 'uiversion': 3}
+    app.config["SWAGGER"] = {"title": "API - Gerenciamento Escolar", "uiversion": 3}
 
     db.init_app(app)
     migrate.init_app(app, db)
@@ -22,6 +19,10 @@ def create_app(config_object=DevelopmentConfig):
     Swagger(app)
 
     register_routes(app)
-    
+
+    with app.app_context():
+        from app import models  # noqa: F401
+
+        db.create_all()
 
     return app

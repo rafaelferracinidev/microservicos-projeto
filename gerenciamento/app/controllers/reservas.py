@@ -1,5 +1,5 @@
 from flask import Blueprint, jsonify, request
-from app import db
+from database import db
 from app.models import Turma
 
 bp = Blueprint('turmas', __name__, url_prefix='/api/turmas')

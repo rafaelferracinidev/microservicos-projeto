@@ -1,6 +1,6 @@
 import os
 import requests
-from flask import jsonify, request
+from flask import request
 from flask_restful import Resource
 from marshmallow import Schema, fields, validate
 
@@ -28,6 +28,7 @@ class ReservaController(Resource):
         erros = reserva_schema.validate(dados)
         if erros:
             return erros, 400
+        dados = reserva_schema.load(dados)  # converte data_reserva para date
 
         turma_id = dados['turma_id']
         url_turma = f"{GERENCIAMENTO_URL}/api/turmas/{turma_id}"
@@ -35,10 +36,10 @@ class ReservaController(Resource):
         try:
             response = requests.get(url_turma, timeout=5)
         except requests.exceptions.ConnectionError:
-            return jsonify({"mensagem": "Serviço de Gerenciamento indisponível (503)."}), 503
+            return {"mensagem": "Serviço de Gerenciamento indisponível (503)."}, 503
 
         if response.status_code == 404:
-            return jsonify({"mensagem": f"Turma com ID {turma_id} não existe no Gerenciamento."}), 404
+            return {"mensagem": f"Turma com ID {turma_id} não existe no Gerenciamento."}, 404
         
         try:
             nova_reserva = Reserva(**dados)
@@ -47,7 +48,7 @@ class ReservaController(Resource):
             return reserva_schema.dump(nova_reserva), 201
         except Exception as e:
             db.session.rollback()
-            return jsonify({"mensagem": f"Erro ao salvar a reserva: {str(e)}"}, 500)
+            return {"mensagem": f"Erro ao salvar a reserva: {str(e)}"}, 500
     
     def get(self, reserva_id=None):
         
@@ -71,6 +72,7 @@ class ReservaController(Resource):
         erros = reserva_schema.validate(dados, partial=True)
         if erros:
             return erros, 400
+        dados = reserva_schema.load(dados, partial=True)
 
         
         if 'turma_id' in dados and dados['turma_id'] != reserva.turma_id:
@@ -81,10 +83,10 @@ class ReservaController(Resource):
             try:
                 response = requests.get(url_turma, timeout=5)
             except requests.exceptions.ConnectionError:
-                return jsonify({"mensagem": "Serviço de Gerenciamento indisponível (503)."}), 503
+                return {"mensagem": "Serviço de Gerenciamento indisponível (503)."}, 503
 
             if response.status_code == 404:
-                return jsonify({"mensagem": f"Novo Turma ID {novo_turma_id} não existe no Gerenciamento."}), 404
+                return {"mensagem": f"Novo Turma ID {novo_turma_id} não existe no Gerenciamento."}, 404
             
        
         try:
@@ -95,7 +97,7 @@ class ReservaController(Resource):
             return reserva_schema.dump(reserva), 200
         except Exception as e:
             db.session.rollback()
-            return jsonify({"mensagem": f"Erro ao atualizar a reserva: {str(e)}"}, 500)
+            return {"mensagem": f"Erro ao atualizar a reserva: {str(e)}"}, 500
 
     def delete(self, reserva_id):
         """Exclui uma reserva."""
@@ -111,4 +113,4 @@ class ReservaController(Resource):
             return "", 204 
         except Exception as e:
             db.session.rollback()
-            return jsonify({"mensagem": f"Erro ao excluir a reserva: {str(e)}"}, 500)
+            return {"mensagem": f"Erro ao excluir a reserva: {str(e)}"}, 500

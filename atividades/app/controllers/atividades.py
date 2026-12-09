@@ -1,6 +1,6 @@
 import os
 import requests
-from flask import jsonify, request
+from flask import request
 from flask_restful import Resource
 from marshmallow import Schema, fields, validate
 
@@ -44,11 +44,11 @@ class AtividadeController(Resource):
 
         valido, erro_msg, status_code = validar_id_externo('professores', dados['professor_id'])
         if not valido:
-            return jsonify(erro_msg), status_code
+            return erro_msg, status_code
         
         valido, erro_msg, status_code = validar_id_externo('turmas', dados['turma_id'])
         if not valido:
-            return jsonify(erro_msg), status_code
+            return erro_msg, status_code
         
         try:
             nova_atividade = Atividade(**dados)
@@ -57,7 +57,7 @@ class AtividadeController(Resource):
             return atividade_schema.dump(nova_atividade), 201
         except Exception as e:
             db.session.rollback()
-            return jsonify({"mensagem": f"Erro ao salvar a atividade: {str(e)}"}, 500)
+            return {"mensagem": f"Erro ao salvar a atividade: {str(e)}"}, 500
 
     def get(self, atividade_id=None):
         if atividade_id:
@@ -82,12 +82,12 @@ class AtividadeController(Resource):
         if 'professor_id' in dados and dados['professor_id'] != atividade.professor_id:
             valido, erro_msg, status_code = validar_id_externo('professores', dados['professor_id'])
             if not valido:
-                return jsonify(erro_msg), status_code
+                return erro_msg, status_code
             
         if 'turma_id' in dados and dados['turma_id'] != atividade.turma_id:
             valido, erro_msg, status_code = validar_id_externo('turmas', dados['turma_id'])
             if not valido:
-                return jsonify(erro_msg), status_code
+                return erro_msg, status_code
 
         try:
             for chave, valor in dados.items():
@@ -97,7 +97,7 @@ class AtividadeController(Resource):
             return atividade_schema.dump(atividade), 200
         except Exception as e:
             db.session.rollback()
-            return jsonify({"mensagem": f"Erro ao atualizar a atividade: {str(e)}"}, 500)
+            return {"mensagem": f"Erro ao atualizar a atividade: {str(e)}"}, 500
 
     def delete(self, atividade_id):
         atividade = Atividade.query.get(atividade_id)
@@ -110,4 +110,4 @@ class AtividadeController(Resource):
             return "", 204 
         except Exception as e:
             db.session.rollback()
-            return jsonify({"mensagem": f"Erro ao excluir a atividade: {str(e)}"}, 500)
+            return {"mensagem": f"Erro ao excluir a atividade: {str(e)}"}, 500

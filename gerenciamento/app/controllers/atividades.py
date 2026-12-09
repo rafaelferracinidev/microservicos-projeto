@@ -1,5 +1,5 @@
 from flask import Blueprint, jsonify, request
-from app import db
+from database import db
 from app.models import Atividade
 from datetime import datetime
 
